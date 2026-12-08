@@ -1,11 +1,9 @@
-/** Bản đồ lưới. cost[y][x] là chi phí để BƯỚC VÀO ô (số nguyên dương), BLOCKED = tường. */
 class Grid {
     static final int BLOCKED = -1;
 
     int width, height;
     int[][] cost;
 
-    /** Tạo lưới trống, mọi ô chi phí 1. */
     Grid(int width, int height) {
         if (width <= 0 || height <= 0) {
             throw new IllegalArgumentException("Kích thước lưới phải > 0: " + width + "x" + height);
@@ -24,7 +22,6 @@ class Grid {
         return x >= 0 && x < width && y >= 0 && y < height;
     }
 
-    /** Ô ngoài bản đồ cũng coi như bị chặn. */
     boolean isBlocked(int x, int y) {
         return !inBounds(x, y) || cost[y][x] == BLOCKED;
     }

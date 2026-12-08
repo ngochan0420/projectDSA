@@ -5,15 +5,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Đọc bản đồ từ file.
- * ASCII (.txt): '.' = đường (1), '~' = đầm lầy (4), '1'..'9' = chi phí, '#' = tường.
- * CSV (.csv):   mỗi ô là một số: chi phí 1..MAX_COST, hoặc -1 = tường.
- * Dữ liệu sai thì ném IllegalArgumentException kèm số dòng, số cột.
- */
 class MapLoader {
-    static final int MAX_SIZE = 1000;   // cạnh lớn nhất của bản đồ
-    static final int MAX_COST = 1000;   // giữ tổng chi phí không tràn kiểu int
+    static final int MAX_SIZE = 1000;
+    static final int MAX_COST = 1000;
 
     static Grid load(Path file) throws IOException {
         String name = file.getFileName().toString().toLowerCase();
@@ -61,7 +55,7 @@ class MapLoader {
         Grid g = new Grid(width, lines.size());
 
         for (int y = 0; y < g.height; y++) {
-            String[] parts = lines.get(y).split(",", -1);   // -1: giữ cả ô rỗng ở cuối
+            String[] parts = lines.get(y).split(",", -1);
             checkRowWidth(parts.length, width, y);
             for (int x = 0; x < width; x++) {
                 int value;
@@ -79,7 +73,6 @@ class MapLoader {
         return g;
     }
 
-    /** Bỏ BOM, khoảng trắng cuối dòng và các dòng trống ở cuối file. */
     private static List<String> clean(List<String> input) {
         List<String> lines = new ArrayList<>();
         for (String line : input) {

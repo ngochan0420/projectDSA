@@ -2,17 +2,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.PriorityQueue;
 
-/**
- * Dijkstra 4 hướng trên lưới có chi phí nguyên dương. Dùng làm đáp án chuẩn.
- * Độ phức tạp O(V log V) với V = width * height (mỗi ô tối đa 4 cạnh).
- */
 class DijkstraPathFinder implements PathFinder {
     private static final int[] DX = {0, 0, -1, 1};
     private static final int[] DY = {-1, 1, 0, 0};
 
-    boolean recordExplored = true;   // tắt khi benchmark
+    boolean recordExplored = true;
 
-    /** Một phần tử trong hàng đợi: ô (đánh số y*width+x) và khoảng cách lúc đưa vào. */
     private record Node(int index, int dist) {}
 
     @Override
@@ -25,15 +20,14 @@ class DijkstraPathFinder implements PathFinder {
         long begin = System.nanoTime();
         PathResult result = new PathResult();
 
-        // start hoặc goal nằm trong tường / ngoài bản đồ -> NO PATH
         if (g.isBlocked(start.x(), start.y()) || g.isBlocked(goal.x(), goal.y())) {
             result.nanos = System.nanoTime() - begin;
             return result;
         }
 
         int w = g.width;
-        int[] dist = new int[w * g.height];     // chi phí nhỏ nhất đã biết từ start
-        int[] parent = new int[w * g.height];   // ô đứng trước trên đường tốt nhất
+        int[] dist = new int[w * g.height];
+        int[] parent = new int[w * g.height];
         Arrays.fill(dist, Integer.MAX_VALUE);
         Arrays.fill(parent, -1);
 
@@ -47,7 +41,7 @@ class DijkstraPathFinder implements PathFinder {
             Node node = queue.poll();
             int u = node.index();
             if (node.dist() > dist[u]) {
-                continue;   // bản cũ trong heap, ô này đã được xét với giá rẻ hơn
+                continue;
             }
 
             int x = u % w;
@@ -57,7 +51,7 @@ class DijkstraPathFinder implements PathFinder {
                 result.explored.add(new Cell(x, y));
             }
 
-            if (u == goalIndex) {   // lấy goal ra khỏi heap thì dist đã là nhỏ nhất
+            if (u == goalIndex) {
                 result.found = true;
                 result.totalCost = dist[u];
                 for (int i = u; i != -1; i = parent[i]) {
@@ -89,6 +83,5 @@ class DijkstraPathFinder implements PathFinder {
 
     @Override
     public void onCellChanged(Grid g, Cell c) {
-        // Dijkstra luôn tìm lại từ đầu nên không cần nhớ gì
     }
 }

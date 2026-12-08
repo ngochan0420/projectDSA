@@ -2,7 +2,7 @@ import java.awt.*;
 import java.util.Random;
 
 public class Pipe {
-    private static final int IMAGE_HEIGHT = 512;   // ảnh ống 384x3072 thu về 64x512
+    private static final int IMAGE_HEIGHT = 512;
 
     int x;
     int width = 64;
@@ -33,7 +33,7 @@ public class Pipe {
 
     public void randomHeight() {
         int min = 50;
-        int max = Player.GROUND_Y - gap - 50;   // khe luôn nằm trên mặt đất
+        int max = Player.GROUND_Y - gap - 50;
         topHeight = rand.nextInt(max - min) + min;
     }
 
@@ -45,13 +45,12 @@ public class Pipe {
 
     public void update() {
         x -= speed;
-        if (isOffScreen()) {    // ra khỏi màn hình thì quay lại bên phải với khe mới
+        if (isOffScreen()) {
             reset();
         }
     }
 
     public void draw(Graphics g) {
-        // vẽ ảnh đúng tỉ lệ, phần thừa nằm ngoài màn hình
         g.drawImage(topImg, x, topHeight - IMAGE_HEIGHT, width, IMAGE_HEIGHT, null);
         g.drawImage(bottomImg, x, topHeight + gap, width, IMAGE_HEIGHT, null);
     }

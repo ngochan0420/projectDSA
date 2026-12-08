@@ -3,7 +3,6 @@ import java.awt.event.*;
 import java.util.List;
 import javax.swing.*;
 
-/** Vẽ game, nhận phím và chạy vòng lặp. Luật chơi nằm trong GameManager. */
 public class GamePanel extends JPanel implements ActionListener, KeyListener {
     static final int WIDTH_PX = 360;
     static final int HEIGHT_PX = 640;
@@ -13,7 +12,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     private final Pipe pipe = new Pipe(WIDTH_PX, HEIGHT_PX, assets.topPipeImg, assets.bottomPipeImg);
     private final GameManager game = new GameManager(player, pipe);
     private final GameGrid gameGrid = new GameGrid(WIDTH_PX, HEIGHT_PX);
-    private final Timer timer = new Timer(20, this);   // 50 frame mỗi giây
+    private final Timer timer = new Timer(20, this);
 
     public GamePanel() {
         setPreferredSize(new Dimension(WIDTH_PX, HEIGHT_PX));
@@ -27,8 +26,6 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     public void actionPerformed(ActionEvent e) {
         game.update();
         List<Cell> changed = gameGrid.sync(pipe);
-        // CHỖ NỐI: cập nhật diều hâu ở đây. Dùng gameGrid.grid, gameGrid.cellAt(...),
-        // danh sách 'changed' cho PathFinder.onCellChanged và FrameScheduler.runFrame.
         repaint();
     }
 
@@ -37,12 +34,10 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         super.paintComponent(g);
         g.drawImage(assets.backgroundImg, 0, 0, WIDTH_PX, HEIGHT_PX, null);
         pipe.draw(g);
-        // vẽ lại phần mặt đất đè lên chân ống dưới
         g.drawImage(assets.backgroundImg, 0, Player.GROUND_Y, WIDTH_PX, HEIGHT_PX,
                 0, Player.GROUND_Y, WIDTH_PX, HEIGHT_PX, null);
         g.drawImage(assets.birdImg, player.getX(), player.getY(),
                 player.getWidth(), player.getHeight(), null);
-        // CHỖ NỐI: vẽ diều hâu và lớp phủ debug (phím G) ở đây
 
         g.setColor(Color.BLACK);
         g.setFont(new Font("Arial", Font.BOLD, 24));

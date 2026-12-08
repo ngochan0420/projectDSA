@@ -3,7 +3,6 @@ import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 
-/** Nạp ảnh trong thư mục images/ (chạy chương trình từ thư mục flappy-bird). */
 public class AssetManager {
     final BufferedImage backgroundImg = load("bg.png");
     final BufferedImage birdImg = load("bird.png");

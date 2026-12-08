@@ -10,10 +10,10 @@ public class App {
 
             GamePanel panel = new GamePanel();
             frame.add(panel);
-            frame.pack();                   // vùng vẽ đúng 360x640, không tính thanh tiêu đề
+            frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
-            panel.requestFocusInWindow();   // để nhận phím Space
+            panel.requestFocusInWindow();
         });
     }
 }
