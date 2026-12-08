@@ -1,139 +1,83 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author PC
- */
-import javax.swing.JPanel;
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
+import java.util.List;
+import javax.swing.*;
 
+/** Vẽ game, nhận phím và chạy vòng lặp. Luật chơi nằm trong GameManager. */
 public class GamePanel extends JPanel implements ActionListener, KeyListener {
- int width = 360;
- int height = 640;
+    static final int WIDTH_PX = 360;
+    static final int HEIGHT_PX = 640;
 
- private static GamePanel instance;
- 
- BufferedImage bg;
- BufferedImage birdImg;
- BufferedImage pipeTop;
- BufferedImage pipeBottom;
- 
- int birdX = 70;
- int birdY = 160;
- int velocity = 0;
- 
- int PipeX = width ;
- int pipeWidth = 50;
-int pipeGap =120;
-int pipeTopHeight = 140;
+    private final AssetManager assets = new AssetManager();
+    private final Player player = new Player();
+    private final Pipe pipe = new Pipe(WIDTH_PX, HEIGHT_PX, assets.topPipeImg, assets.bottomPipeImg);
+    private final GameManager game = new GameManager(player, pipe);
+    private final GameGrid gameGrid = new GameGrid(WIDTH_PX, HEIGHT_PX);
+    private final Timer timer = new Timer(20, this);   // 50 frame mỗi giây
 
-int score = 0;
+    public GamePanel() {
+        setPreferredSize(new Dimension(WIDTH_PX, HEIGHT_PX));
+        setFocusable(true);
+        addKeyListener(this);
+        gameGrid.sync(pipe);
+        timer.start();
+    }
 
- Timer timer;
-  public GamePanel() {
-      setPreferredSize(new Dimension(width, height));
-      setFocusable(true);
-      addKeyListener(this);
-      
-      loadImage();
-      
-      timer = new Timer(20, this);
-      timer.start();
-  }
-  public void loadImage() {
-      try {
-          bg = ImageIO.read(getClass().getResource("/img/bg.png"));
-
-            birdImg = ImageIO.read(getClass().getResource("/img/bird.png"));
-
-            pipeTop = ImageIO.read(getClass().getResource("/img/pipe_top.png"));
-
-            pipeBottom = ImageIO.read(getClass().getResource("/img/pipe_bottom.png"));
-
-      } catch (IOException e){
-          e.printStackTrace();
-      }
-  }
-  protected void paintComponent(Graphics g){
-      super.paintComponent(g);
-
-
-        g.drawImage(bg, 0, 0, width, height, null);
-
-        
-        g.drawImage(birdImg, birdX, birdY, 30, 30, null);
-
-
-        g.drawImage(pipeTop, PipeX, 0, pipeWidth, pipeTopHeight, null);
-
-      
-        g.drawImage(pipeBottom, PipeX,
-
-                pipeTopHeight + pipeGap,
-
-                pipeWidth,
-
-                height - (pipeTopHeight + pipeGap),
-
-                null);
-
-        g.setFont(new Font("Arial", Font.BOLD, 24));
-
-        g.setColor(Color.black);
-
-        g.drawString("Score: " + score, 20, 30);
-  }
-public void actionPerformed(ActionEvent e) {
-
-      
-        velocity += 0.8;
-
-        birdY += velocity;
-
-      
-
-        PipeX -= 3;
-
-        if (PipeX < -pipeWidth) {
-
-            PipeX = width;
-
-            score++;
-
-        }
-
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        game.update();
+        List<Cell> changed = gameGrid.sync(pipe);
+        // CHỖ NỐI: cập nhật diều hâu ở đây. Dùng gameGrid.grid, gameGrid.cellAt(...),
+        // danh sách 'changed' cho PathFinder.onCellChanged và FrameScheduler.runFrame.
         repaint();
-
     }
 
-    public static GamePanel getInstance() {
-        if (instance == null) {
-            instance = new GamePanel();
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        g.drawImage(assets.backgroundImg, 0, 0, WIDTH_PX, HEIGHT_PX, null);
+        pipe.draw(g);
+        // vẽ lại phần mặt đất đè lên chân ống dưới
+        g.drawImage(assets.backgroundImg, 0, Player.GROUND_Y, WIDTH_PX, HEIGHT_PX,
+                0, Player.GROUND_Y, WIDTH_PX, HEIGHT_PX, null);
+        g.drawImage(assets.birdImg, player.getX(), player.getY(),
+                player.getWidth(), player.getHeight(), null);
+        // CHỖ NỐI: vẽ diều hâu và lớp phủ debug (phím G) ở đây
+
+        g.setColor(Color.BLACK);
+        g.setFont(new Font("Arial", Font.BOLD, 24));
+        g.drawString("Score: " + game.getScore(), 20, 30);
+
+        if (game.isInMenu()) {
+            drawCentered(g, "Nhấn SPACE để chơi", 240);
+        } else if (game.isGameOver()) {
+            drawCentered(g, "GAME OVER", 220);
+            drawCentered(g, "Kỷ lục: " + game.getHighScore(), 255);
+            drawCentered(g, "Nhấn SPACE để chơi lại", 290);
         }
-
-        return instance;
     }
+
+    private void drawCentered(Graphics g, String text, int y) {
+        int x = (WIDTH_PX - g.getFontMetrics().stringWidth(text)) / 2;
+        g.drawString(text, x, y);
+    }
+
+    @Override
     public void keyPressed(KeyEvent e) {
-
-        if (e.getKeyCode() == KeyEvent.VK_SPACE) {
-
-            velocity = -9;
-
+        if (e.getKeyCode() != KeyEvent.VK_SPACE) {
+            return;
         }
-
+        if (game.isInMenu()) {
+            game.startGame();
+        } else if (game.isGameOver()) {
+            game.restartGame();
+        }
+        player.jump();
     }
 
+    @Override
     public void keyReleased(KeyEvent e) {}
 
+    @Override
     public void keyTyped(KeyEvent e) {}
-
 }
-

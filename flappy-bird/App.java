@@ -1,22 +1,19 @@
-import javax.swing.*;
-
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 public class App {
     public static void main(String[] args) {
-        int boardWidth = 360;
-        int boardHeight = 640;
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Flappy Bird");
+            frame.setResizable(false);
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        JFrame frame = new JFrame("Flappy Bird");
-        frame.setSize(boardWidth, boardHeight);
-        frame.setLocationRelativeTo(null);
-        frame.setResizable(false);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        GamePanel panel2 = GamePanel.getInstance();
-        frame.addKeyListener(panel2);
-
-        GamePanel panel = new GamePanel();
-        frame.add(panel);
+            GamePanel panel = new GamePanel();
+            frame.add(panel);
+            frame.pack();                   // vùng vẽ đúng 360x640, không tính thanh tiêu đề
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+            panel.requestFocusInWindow();   // để nhận phím Space
+        });
     }
 }

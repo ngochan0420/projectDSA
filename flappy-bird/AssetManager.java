@@ -1,22 +1,22 @@
-import java.awt.*;
-import javax.swing.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 
-public class AssetManager extends JPanel {
-    int boardWidth = 360;
-    int boardHeight = 640;
+/** Nạp ảnh trong thư mục images/ (chạy chương trình từ thư mục flappy-bird). */
+public class AssetManager {
+    final BufferedImage backgroundImg = load("bg.png");
+    final BufferedImage birdImg = load("bird.png");
+    final BufferedImage topPipeImg = load("pipe_top.png");
+    final BufferedImage bottomPipeImg = load("pipe_bottom.png");
 
-    Image backgroundImg;
-    Image birdImg;
-    Image topPipeImg;
-    Image bottomPipeImg;
-
-    AssetManager() {
-        setPreferredSize(new Dimension(boardWidth, boardHeight));
-        setBackground(Color.blue);
-
-        backgroundImg = new ImageIcon(getClass().getResource("./bg.png")).getImage();
-        birdImg = new ImageIcon(getClass().getResource("./bird.png")).getImage();
-        topPipeImg = new ImageIcon(getClass().getResource("./pipe_top.png")).getImage();
-        bottomPipeImg = new ImageIcon(getClass().getResource("./pipe_bottom.png")).getImage();   
+    private static BufferedImage load(String name) {
+        File file = new File("images", name);
+        try {
+            return ImageIO.read(file);
+        } catch (IOException e) {
+            throw new IllegalStateException("Không đọc được ảnh " + file.getAbsolutePath()
+                    + " (hãy chạy từ thư mục flappy-bird)", e);
+        }
     }
 }
