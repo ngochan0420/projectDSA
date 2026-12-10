@@ -39,9 +39,23 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         g.drawImage(assets.birdImg, player.getX(), player.getY(),
                 player.getWidth(), player.getHeight(), null);
 
+        g.setColor(new Color(120, 60, 20));    
+        g.fillRect(player.getX() - game.getHawkGap(), player.getY(), 34, 24);
+
         g.setColor(Color.BLACK);
         g.setFont(new Font("Arial", Font.BOLD, 24));
         g.drawString("Score: " + game.getScore(), 20, 30);
+
+        if (game.isBirdVisible()) {
+        g.drawImage(assets.birdImg, player.getX(), player.getY(),
+                    player.getWidth(), player.getHeight(), null);
+        }
+
+        if (game.isPlaying() && game.getDangerSeconds() > 0) {
+        g.setColor(Color.RED);
+        g.drawString("Nguy hiểm: " + game.getDangerSeconds() + "s", 20, 60);
+        g.setColor(Color.BLACK);
+        }
 
         if (game.isInMenu()) {
             drawCentered(g, "Nhấn SPACE để chơi", 240);
