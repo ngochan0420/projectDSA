@@ -4,9 +4,9 @@ public class GameManager {
         PLAYING,
         GAME_OVER}
     private static final int DANGER_FRAMES = 600;       
-    private static final int INVULNERABLE_FRAMES = 50;  
+    private static final int INVULNERABLE_FRAMES = 100;   
     private static final double FAR_GAP = 150;          
-    private static final double NEAR_GAP = 50;          
+    private static final double NEAR_GAP = 50;    
 
     private int dangerFrames;
     private int invulnerableFrames;
@@ -20,7 +20,8 @@ public class GameManager {
     public GameManager(Player player, Pipe pipe) {
         this.player = player;
         this.pipe = pipe;
-        initGame();}
+        initGame();
+    }
     public void initGame() {
         currentState = GameState.MAIN_MENU;
         score = 0;
@@ -49,7 +50,7 @@ public class GameManager {
             invulnerableFrames = INVULNERABLE_FRAMES;
         }
 
-        pipe.speed = invulnerableFrames > 0 ? 2 : 3;  
+        pipe.speed = invulnerableFrames > INVULNERABLE_FRAMES - 50 ? 2 : 3;  
 
         double target = dangerFrames > 0 ? NEAR_GAP : FAR_GAP;
         hawkGap += (target - hawkGap) * 0.06;          
@@ -100,3 +101,6 @@ public class GameManager {
         return currentState == GameState.GAME_OVER;}
     public boolean isInMenu() {
         return currentState == GameState.MAIN_MENU;}}
+    public boolean isBirdVisible() {
+        return (invulnerableFrames / 5) % 2 == 0;   
+    }
