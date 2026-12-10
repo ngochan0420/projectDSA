@@ -26,7 +26,9 @@ public class GameManager {
         currentState = GameState.MAIN_MENU;
         score = 0;
         player.reset();
-        pipe.reset();}
+        pipe.reset();
+        resetChase();
+    }
     public void update() {
         if (currentState != GameState.PLAYING) return;
         player.update();
@@ -63,7 +65,7 @@ public class GameManager {
     hawkGap = FAR_GAP;
     pipe.speed = 3;
     }
-
+    
     public int getHawkGap() { return (int) hawkGap; }
 
     public int getDangerSeconds() { return (dangerFrames + 49) / 50; }
@@ -76,6 +78,7 @@ public class GameManager {
             score = 0;
             player.reset();
             pipe.reset();
+            resetChase();
             currentState = GameState.PLAYING;}}
     private void triggerGameOver() {
         currentState = GameState.GAME_OVER;
@@ -86,6 +89,7 @@ public class GameManager {
             score = 0;
             player.reset();
             pipe.reset();
+            resetChase();
             currentState = GameState.PLAYING;}}
     public void returnToMenu() {
         initGame();}
@@ -100,7 +104,9 @@ public class GameManager {
     public boolean isGameOver() {
         return currentState == GameState.GAME_OVER;}
     public boolean isInMenu() {
-        return currentState == GameState.MAIN_MENU;}}
+        return currentState == GameState.MAIN_MENU;}
     public boolean isBirdVisible() {
-        return (invulnerableFrames / 5) % 2 == 0;   
+        return !isPlaying() || (invulnerableFrames / 5) % 2 == 0;
+    }   
     }
+}
