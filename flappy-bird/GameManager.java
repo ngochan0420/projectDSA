@@ -3,6 +3,15 @@ public class GameManager {
         MAIN_MENU,
         PLAYING,
         GAME_OVER}
+    private static final int DANGER_FRAMES = 600;       
+    private static final int INVULNERABLE_FRAMES = 50;  
+    private static final double FAR_GAP = 150;          
+    private static final double NEAR_GAP = 50;          
+
+    private int dangerFrames;
+    private int invulnerableFrames;
+    private double hawkGap = FAR_GAP;
+    
     private GameState currentState;
     private int score;
     private int highScore;
@@ -21,12 +30,42 @@ public class GameManager {
         if (currentState != GameState.PLAYING) return;
         player.update();
         pipe.update();
-        if (checkCollision()) {
+
+        if (player.isOnGround()) {          
             triggerGameOver();
-            return;}
-        updateScore();}
-    private boolean checkCollision() {
-        return player.isOnGround() || pipe.collidesWith(player);}
+            return;
+        }
+
+        if (invulnerableFrames > 0) invulnerableFrames--;
+        if (dangerFrames > 0) dangerFrames--;
+
+        if (invulnerableFrames == 0 && pipe.collidesWith(player)) {
+            if (dangerFrames > 0) {         
+                hawkGap = 0;
+                triggerGameOver();
+                return;
+            }
+            dangerFrames = DANGER_FRAMES;   
+            invulnerableFrames = INVULNERABLE_FRAMES;
+        }
+
+        pipe.speed = invulnerableFrames > 0 ? 2 : 3;  
+
+        double target = dangerFrames > 0 ? NEAR_GAP : FAR_GAP;
+        hawkGap += (target - hawkGap) * 0.06;          
+        updateScore();
+    }
+
+    private void resetChase() {
+    dangerFrames = 0;
+    invulnerableFrames = 0;
+    hawkGap = FAR_GAP;
+    pipe.speed = 3;
+    }
+
+    public int getHawkGap() { return (int) hawkGap; }
+
+    public int getDangerSeconds() { return (dangerFrames + 49) / 50; }
 
     private void updateScore() {
         if (pipe.checkAndMarkPassed(player)) {
