@@ -1,43 +1,60 @@
 public class Player {
-    private static final double GRAVITY = 0.8;
-    private static final double JUMP_VELOCITY = -9;
-    static final int GROUND_Y = 580;
+  private static final double GRAVITY = 0.8;
+  private static final double JUMP_VELOCITY = -9;
+  static final int GROUND_Y = 580;
 
-    private int x = 70;
-    private double y = 300;
-    private int width = 34;
-    private int height = 24;
-    private double velocity = 0;
 
-    public void update() {
-        velocity += GRAVITY;
-        y += velocity;
+  static final int X = 70;
+  static final int WIDTH = 34;
+  static final int HEIGHT = 24;
+  static final int START_Y = 300;
 
-        if (y < 0) {
-            y = 0;
-            velocity = 0;
-        }
-        if (y + height > GROUND_Y) {
-            y = GROUND_Y - height;
-            velocity = 0;
-        }
+  private double y = START_Y;
+  private double velocity = 0;
+
+  public void update() {
+    velocity += GRAVITY;
+    y += velocity;
+
+    if (y < 0) {
+      y = 0;
+      velocity = 0;
     }
-
-    public void jump() {
-        velocity = JUMP_VELOCITY;
+    if (y + HEIGHT > GROUND_Y) {
+      y = GROUND_Y - HEIGHT;
+      velocity = 0;
     }
+  }
 
-    public void reset() {
-        y = 300;
-        velocity = 0;
-    }
+  public void jump() {
+    velocity = JUMP_VELOCITY;
+  }
 
-    public boolean isOnGround() {
-        return (y + height) >= GROUND_Y;
-    }
+  public void reset() {
+    y = START_Y;
+    velocity = 0;
+  }
 
-    public int getX() { return x; }
-    public int getY() { return (int) y; }
-    public int getWidth() { return width; }
-    public int getHeight() { return height; }
+  public boolean isOnGround() {
+    return (y + HEIGHT) >= GROUND_Y;
+  }
+
+  public int getX() {
+    return X;
+  }
+  public int getY() {
+    return (int) y;
+  }
+  public int getWidth() {
+    return WIDTH;
+  }
+  public int getHeight() {
+    return HEIGHT;
+  }
+
+  Cell getCell() {
+    int centerX = X + WIDTH / 2;
+    int centerY = (int) y + HEIGHT / 2;
+    return new Cell(centerX / GameGrid.CELL_SIZE, centerY / GameGrid.CELL_SIZE);
+  }
 }
