@@ -3,13 +3,22 @@ import java.util.Random;
 
 public class Pipe {
     private static final int IMAGE_HEIGHT = 512;
+    private static final int MARGIN = 50;
+    static final int MAX_GAP = 150;
+    static final int MIN_GAP = 100;
+    private static final int SPEED_Y = 1;
+    private static final int GAP_SPEED = 1;
+    
 
     int x;
     int width = 64;
     int speed = 3;
 
-    int gap = 150;
+    int gap = MAX_GAP;
     int topHeight;
+
+    int speedY = SPEED_Y;
+    int gapSpeed = -GAP_SPEED;
 
     Image topImg;
     Image bottomImg;
@@ -31,22 +40,56 @@ public class Pipe {
         randomHeight();
     }
 
+    public int maxTopHeight() {
+        return Player.GROUND_Y - gap - MARGIN;
+    }
+
     public void randomHeight() {
-        int min = 50;
-        int max = Player.GROUND_Y - gap - 50;
+        int min = MARGIN;
+        int max = maxTopHeight();
         topHeight = rand.nextInt(max - min) + min;
     }
 
     public void reset() {
         x = startX;
         passed = false;
+        gap = MAX_GAP;
+        gapSpeed = -GAP_SPEED;
+        speedY = rand.nextBoolean() ? SPEED_Y : -SPEED_Y;
         randomHeight();
     }
 
     public void update() {
         x -= speed;
+        changeGap();
+        moveVertically();
         if (isOffScreen()) {
             reset();
+        }
+    }
+
+    private void changeGap() {
+        gap += gapSpeed;
+        if (gap <= MIN_GAP) {
+            gap = MIN_GAP;
+            gapSpeed = GAP_SPEED;
+        }
+        if (gap >= MAX_GAP) {
+            gap = MAX_GAP;
+            gapSpeed = -GAP_SPEED;
+        }
+    }
+
+    private void moveVertically() {
+        topHeight += speedY;
+        int max = maxTopHeight();
+        if (topHeight < MARGIN) {
+            topHeight = MARGIN;
+            speedY = -speedY;
+        }
+        if (topHeight > max) {
+            topHeight = max;
+            speedY = -speedY;
         }
     }
 
