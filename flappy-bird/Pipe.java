@@ -40,7 +40,7 @@ public class Pipe {
         randomHeight();
     }
 
-    public int maxTopHeight() {
+    private int maxTopHeight() {
         return Player.GROUND_Y - gap - MARGIN;
     }
 
