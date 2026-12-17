@@ -25,7 +25,7 @@ class Simulation {
         this.pipe = pipe;
         this.finder = finder;
         this.game = new GameManager(player, pipe);
-        this.gameGrid = new GameGrid(GamePanel.WIDTH_PX, GamePanel.HEIGHT_PX);
+        this.gameGrid = new GameGrid(Gui.WIDTH_PX, Gui.HEIGHT_PX);
         this.scheduler = new FrameScheduler(finder, BUDGET_NANOS);
         syncGrid();
     }
