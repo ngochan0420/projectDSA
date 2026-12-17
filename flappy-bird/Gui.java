@@ -13,7 +13,7 @@ public class Gui extends JPanel implements ActionListener, KeyListener {
     private final AssetManager assets = new AssetManager();
     private final Player player = new Player();
     private final Pipe pipe = new Pipe(WIDTH_PX, HEIGHT_PX, assets.topPipeImg, assets.bottomPipeImg);
-    private final Simulation sim = new Simulation(player, pipe, new DijkstraPathFinder());
+    private final Simulation sim = new Simulation(player, pipe, new AStarPathFinder());
     private final Timer timer = new Timer(20, this);
     private boolean debug = false;                                        
 
