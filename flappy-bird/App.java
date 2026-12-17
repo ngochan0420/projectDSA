@@ -8,7 +8,7 @@ public class App {
             frame.setResizable(false);
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-            GamePanel panel = new GamePanel();
+            Gui panel = new Gui();
             frame.add(panel);
             frame.pack();
             frame.setLocationRelativeTo(null);
