@@ -108,5 +108,4 @@ public class GameManager {
     public boolean isBirdVisible() {
         return !isPlaying() || (invulnerableFrames / 5) % 2 == 0;
     }   
-    }
 }
