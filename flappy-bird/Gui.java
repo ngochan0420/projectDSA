@@ -58,8 +58,6 @@ public class Gui extends JPanel implements ActionListener, KeyListener {
     private void drawHawk(Graphics g) {
         GameManager game = sim.getGame();
         Cell c = sim.getHawk().getCell();
-        // Ngang: do cơ chế rượt đuổi (xa = ngoài màn hình, gần = bám sát, 0 = nuốt chim).
-        // Dọc: do A* quyết định.
         int x = player.getX() - game.getHawkGap();
         int y = c.y() * GameGrid.CELL_SIZE;
         if (game.isGameOver() && game.getHawkGap() == 0) {
