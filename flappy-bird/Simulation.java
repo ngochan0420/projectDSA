@@ -15,6 +15,7 @@ class Simulation {
 
     private Cell lastBirdCell = null;
     private boolean wasPlaying = false;
+    private boolean wasDanger = false;
     private PathResult lastResult = null;
     private FrameScheduler.FrameReport lastReport = null;
     private int requestCount = 0;
@@ -53,6 +54,16 @@ class Simulation {
         frameCount++;
 
         Cell birdCell = player.getCell();
+
+        // Vừa chuyển sang trạng thái nguy hiểm: diều hâu xuất hiện ở mép trái, cùng hàng với chim.
+        boolean danger = game.getDangerSeconds() > 0;
+        if (danger && !wasDanger) {
+            hawk.reset(new Cell(0, birdCell.y()));
+            scheduler.clear();
+            lastBirdCell = null;
+        }
+        wasDanger = danger;
+
         boolean birdMoved = lastBirdCell == null || !birdCell.equals(lastBirdCell);
         if (birdMoved || !changed.isEmpty()) {
             scheduler.request(HAWK_ID, hawk.getCell(), birdCell);
@@ -71,6 +82,7 @@ class Simulation {
 
     private void resetHawk() {
         hawk.reset(HAWK_START);
+        wasDanger = false;
         scheduler.clear();
         lastBirdCell = null;
         lastResult = null;
