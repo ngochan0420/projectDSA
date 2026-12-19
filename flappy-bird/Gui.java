@@ -56,10 +56,17 @@ public class Gui extends JPanel implements ActionListener, KeyListener {
     }
 
     private void drawHawk(Graphics g) {
+        GameManager game = sim.getGame();
         Cell c = sim.getHawk().getCell();
+        // Ngang: do cơ chế rượt đuổi (xa = ngoài màn hình, gần = bám sát, 0 = nuốt chim).
+        // Dọc: do A* quyết định.
+        int x = player.getX() - game.getHawkGap();
+        int y = c.y() * GameGrid.CELL_SIZE;
+        if (game.isGameOver() && game.getHawkGap() == 0) {
+            y = player.getY();
+        }
         g.setColor(new Color(120, 60, 20));
-        g.fillRect(c.x() * GameGrid.CELL_SIZE, c.y() * GameGrid.CELL_SIZE,
-                Player.WIDTH, Player.HEIGHT);
+        g.fillRect(x, y, Player.WIDTH, Player.HEIGHT);
     }
 
     private void drawTexts(Graphics g, GameManager game) {
