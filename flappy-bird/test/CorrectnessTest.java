@@ -119,19 +119,19 @@ class CorrectnessTest {
             change(f, g, new Cell(2, 1), Grid.BLOCKED);
             checkAgainstDijkstra(label + " (door closed again)", f, g, s, t);
 
-            change(f, g, new Cell(2, 0), 5); 
+            change(f, g, new Cell(2, 0), 5);
             checkAgainstDijkstra(label + " (expensive door)", f, g, s, t);
 
-            change(f, g, new Cell(2, 2), 1); 
+            change(f, g, new Cell(2, 2), 1);
             checkAgainstDijkstra(label + " (cheaper door)", f, g, s, t);
 
-            change(f, g, new Cell(2, 2), 9); 
+            change(f, g, new Cell(2, 2), 9);
             checkAgainstDijkstra(label + " (door became expensive)", f, g, s, t);
 
-            change(f, g, new Cell(0, 0), 1); 
+            change(f, g, new Cell(0, 0), 1);
             checkAgainstDijkstra(label + " (start cell re-set)", f, g, s, t);
 
-            change(f, g, new Cell(1, 0), Grid.BLOCKED); 
+            change(f, g, new Cell(1, 0), Grid.BLOCKED);
             checkAgainstDijkstra(label + " (block on route)", f, g, s, t);
         }
     }
@@ -201,9 +201,9 @@ class CorrectnessTest {
             for (int step = 1; step <= 100; step++) {
                 PathResult r = checkAgainstDijkstra(label + " step #" + step, f, g, start, goal);
                 if (r.found && r.path.size() > 1 && !start.equals(goal)) {
-                    start = r.path.get(1); 
+                    start = r.path.get(1);
                 }
-                if (rnd.nextInt(10) < 7) { 
+                if (rnd.nextInt(10) < 7) {
                     Cell c = new Cell(rnd.nextInt(g.width), rnd.nextInt(g.height));
                     if (!c.equals(start) && !c.equals(goal)) {
                         int roll = rnd.nextInt(3);
@@ -270,7 +270,7 @@ class CorrectnessTest {
             dir = java.nio.file.Path.of("..", "maps");
         }
         if (!java.nio.file.Files.isDirectory(dir)) {
-            return; 
+            return;
         }
         try (var files = java.nio.file.Files.list(dir)) {
             for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) files::iterator) {

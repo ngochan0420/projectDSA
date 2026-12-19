@@ -3,15 +3,15 @@ public class GameManager {
         MAIN_MENU,
         PLAYING,
         GAME_OVER}
-    private static final int DANGER_FRAMES = 600;       
-    private static final int INVULNERABLE_FRAMES = 100;   
-    private static final double FAR_GAP = 150;          
-    private static final double NEAR_GAP = 50;    
+    private static final int DANGER_FRAMES = 600;
+    private static final int INVULNERABLE_FRAMES = 100;
+    private static final double FAR_GAP = 150;
+    private static final double NEAR_GAP = 50;
 
     private int dangerFrames;
     private int invulnerableFrames;
     private double hawkGap = FAR_GAP;
-    
+
     private GameState currentState;
     private int score;
     private int highScore;
@@ -34,7 +34,7 @@ public class GameManager {
         player.update();
         pipe.update();
 
-        if (player.isOnGround()) {          
+        if (player.isOnGround()) {
             triggerGameOver();
             return;
         }
@@ -43,19 +43,19 @@ public class GameManager {
         if (dangerFrames > 0) dangerFrames--;
 
         if (invulnerableFrames == 0 && pipe.collidesWith(player)) {
-            if (dangerFrames > 0) {         
+            if (dangerFrames > 0) {
                 hawkGap = 0;
                 triggerGameOver();
                 return;
             }
-            dangerFrames = DANGER_FRAMES;   
+            dangerFrames = DANGER_FRAMES;
             invulnerableFrames = INVULNERABLE_FRAMES;
         }
 
-        pipe.speed = invulnerableFrames > INVULNERABLE_FRAMES - 50 ? 2 : 3;  
+        pipe.speed = invulnerableFrames > INVULNERABLE_FRAMES - 50 ? 2 : 3;
 
         double target = dangerFrames > 0 ? NEAR_GAP : FAR_GAP;
-        hawkGap += (target - hawkGap) * 0.06;          
+        hawkGap += (target - hawkGap) * 0.06;
         updateScore();
     }
 
@@ -65,7 +65,7 @@ public class GameManager {
     hawkGap = FAR_GAP;
     pipe.speed = 3;
     }
-    
+
     public int getHawkGap() { return (int) hawkGap; }
 
     public int getDangerSeconds() { return (dangerFrames + 49) / 50; }
@@ -107,5 +107,5 @@ public class GameManager {
         return currentState == GameState.MAIN_MENU;}
     public boolean isBirdVisible() {
         return !isPlaying() || (invulnerableFrames / 5) % 2 == 0;
-    }   
+    }
 }

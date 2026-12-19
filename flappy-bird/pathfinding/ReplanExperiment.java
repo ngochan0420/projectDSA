@@ -155,8 +155,8 @@ class ReplanExperiment {
     }
 
     private static void gameLike() {
-        GameGrid gg = new GameGrid(GamePanel.WIDTH_PX, GamePanel.HEIGHT_PX);
-        Pipe pipe = new Pipe(GamePanel.WIDTH_PX, GamePanel.HEIGHT_PX, null, null);
+        GameGrid gg = new GameGrid(Gui.WIDTH_PX, Gui.HEIGHT_PX);
+        Pipe pipe = new Pipe(Gui.WIDTH_PX, Gui.HEIGHT_PX, null, null);
         pipe.rand = new Random(3);
         pipe.reset();
         gg.sync(pipe);

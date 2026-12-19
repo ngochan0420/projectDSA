@@ -6,11 +6,13 @@ class AStarPathFinder implements PathFinder {
     private static final int[] DY = {-1, 1, 0, 0};
 
     boolean recordExplored = true;
+    boolean useJavaQueue = false;
+    long comparisons = 0;
 
     private record Node(int index, int g, int f) {}
 
-    // f nhỏ hơn đi trước; nếu bằng nhau thì ưu tiên g lớn hơn (gần đích hơn)
-    private static int compare(Node a, Node b) {
+    private int compare(Node a, Node b) {
+        comparisons++;
         if (a.f() != b.f()) {
             return Integer.compare(a.f(), b.f());
         }
@@ -19,7 +21,7 @@ class AStarPathFinder implements PathFinder {
 
     @Override
     public String name() {
-        return "A*";
+        return useJavaQueue ? "A* (PriorityQueue)" : "A*";
     }
 
     @Override
@@ -38,7 +40,7 @@ class AStarPathFinder implements PathFinder {
         Arrays.fill(dist, Integer.MAX_VALUE);
         Arrays.fill(parent, -1);
 
-        MinHeap<Node> open = new MinHeap<>(AStarPathFinder::compare);
+        OpenList<Node> open = useJavaQueue ? new JavaOpenList<Node>(this::compare) : new MinHeap<Node>(this::compare);
         int startIndex = start.y() * w + start.x();
         int goalIndex = goal.y() * w + goal.x();
         dist[startIndex] = 0;
@@ -88,7 +90,7 @@ class AStarPathFinder implements PathFinder {
         return result;
     }
 
-   
+
     static int heuristic(int x, int y, Cell goal) {
         return Math.abs(x - goal.x()) + Math.abs(y - goal.y());
     }

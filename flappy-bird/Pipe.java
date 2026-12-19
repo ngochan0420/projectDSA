@@ -8,7 +8,7 @@ public class Pipe {
     static final int MIN_GAP = 100;
     private static final int SPEED_Y = 1;
     private static final int GAP_SPEED = 1;
-    
+
 
     int x;
     int width = 64;

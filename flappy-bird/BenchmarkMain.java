@@ -19,7 +19,7 @@ class BenchmarkMain {
         List<Supplier<PathFinder>> list = new ArrayList<>();
         list.add(() -> {
             DijkstraPathFinder f = new DijkstraPathFinder();
-            f.recordExplored = false; 
+            f.recordExplored = false;
             return f;
         });
         list.add(() -> {
@@ -59,7 +59,7 @@ class BenchmarkMain {
                     }
 
                     List<Supplier<PathFinder>> algos = algorithms();
-                    Double[] firstCost = new Double[maps.size()]; 
+                    Double[] firstCost = new Double[maps.size()];
 
                     for (Supplier<PathFinder> supplier : algos) {
                         PathFinder finder = supplier.get();
@@ -74,7 +74,7 @@ class BenchmarkMain {
                         for (int m = 0; m < maps.size(); m++) {
                             MapGenerator.GeneratedMap map = maps.get(m);
                             for (int r = 0; r < reps; r++) {
-                                System.gc(); 
+                                System.gc();
                                 long memBefore = canMeasureMemory ? mx.getThreadAllocatedBytes(threadId) : 0;
                                 long t0 = System.nanoTime();
                                 PathResult res = finder.route(map.grid(), map.start(), map.goal());
