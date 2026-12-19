@@ -3,7 +3,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.NoSuchElementException;
 
-class MinHeap<T> {
+class MinHeap<T> implements OpenList<T> {
     private static final int DEFAULT_CAPACITY = 16;
 
     private final Comparator<? super T> order;
@@ -25,7 +25,8 @@ class MinHeap<T> {
         this.items = new Object[capacity];
     }
 
-    void add(T item) {
+    @Override
+    public void add(T item) {
         if (item == null) {
             throw new IllegalArgumentException("Không thêm phần tử null vào heap");
         }
@@ -44,7 +45,8 @@ class MinHeap<T> {
         return get(0);
     }
 
-    T poll() {
+    @Override
+    public T poll() {
         T top = peek();
         size--;
         items[0] = items[size];
@@ -59,7 +61,8 @@ class MinHeap<T> {
         return size;
     }
 
-    boolean isEmpty() {
+    @Override
+    public boolean isEmpty() {
         return size == 0;
     }
 

@@ -6,16 +6,16 @@ public class Gui extends JPanel implements ActionListener, KeyListener {
     static final int WIDTH_PX = 360;
     static final int HEIGHT_PX = 640;
 
-    private static final Color BLOCKED_COLOR = new Color(255, 0, 0, 70);     
-    private static final Color EXPLORED_COLOR = new Color(255, 220, 0, 90); 
-    private static final Color PATH_COLOR = new Color(0, 200, 0, 160);      
+    private static final Color BLOCKED_COLOR = new Color(255, 0, 0, 70);
+    private static final Color EXPLORED_COLOR = new Color(255, 220, 0, 90);
+    private static final Color PATH_COLOR = new Color(0, 200, 0, 160);
 
     private final AssetManager assets = new AssetManager();
     private final Player player = new Player();
     private final Pipe pipe = new Pipe(WIDTH_PX, HEIGHT_PX, assets.topPipeImg, assets.bottomPipeImg);
     private final Simulation sim = new Simulation(player, pipe, new AStarPathFinder());
     private final Timer timer = new Timer(20, this);
-    private boolean debug = false;                                        
+    private boolean debug = false;
 
     public Gui() {
         setPreferredSize(new Dimension(WIDTH_PX, HEIGHT_PX));
@@ -81,7 +81,7 @@ public class Gui extends JPanel implements ActionListener, KeyListener {
         if (game.isInMenu()) {
             drawCentered(g, "Press SPACE to start", 240);
             drawCentered(g, "Press G: debug view", 275);
-        } 
+        }
         else if (game.isGameOver()) {
             drawCentered(g, "GAME OVER", 220);
             drawCentered(g, "Best: " + game.getHighScore(), 255);

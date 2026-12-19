@@ -55,7 +55,6 @@ class Simulation {
 
         Cell birdCell = player.getCell();
 
-        // Vừa chuyển sang trạng thái nguy hiểm: diều hâu xuất hiện ở mép trái, cùng hàng với chim.
         boolean danger = game.getDangerSeconds() > 0;
         if (danger && !wasDanger) {
             hawk.reset(new Cell(0, birdCell.y()));
@@ -131,4 +130,4 @@ class Simulation {
         return hawk.isAt(player.getCell());
     }
 }
-        
+
