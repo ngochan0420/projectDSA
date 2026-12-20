@@ -13,7 +13,7 @@ public class Gui extends JPanel implements ActionListener, KeyListener {
     private final AssetManager assets = new AssetManager();
     private final Player player = new Player();
     private final Pipe pipe = new Pipe(WIDTH_PX, HEIGHT_PX, assets.topPipeImg, assets.bottomPipeImg);
-    private final Simulation sim = new Simulation(player, pipe, new AStarPathFinder());
+    private final Simulation sim = new Simulation(player, pipe, new ReplanCheckPathFinder());
     private final Timer timer = new Timer(20, this);
     private boolean debug = false;
 
@@ -57,14 +57,20 @@ public class Gui extends JPanel implements ActionListener, KeyListener {
 
     private void drawHawk(Graphics g) {
         GameManager game = sim.getGame();
-        Cell c = sim.getHawk().getCell();
-        int x = player.getX() - game.getHawkGap();
-        int y = c.y() * GameGrid.CELL_SIZE;
         if (game.isGameOver() && game.getHawkGap() == 0) {
-            y = player.getY();
+            g.drawImage(assets.hawkImg, player.getX() - 13, player.getY() - 18, 50, 50, null);
+            return;
         }
-        g.setColor(new Color(120, 60, 20));
-        g.fillRect(x, y, Player.WIDTH, Player.HEIGHT);
+        if (game.getDangerSeconds() <= 0 || !sim.isHawkActive()) {
+            return;
+        }
+        Cell c = sim.getHawk().getCell();
+        if (sim.getGameGrid().grid.isBlocked(c.x(), c.y())) {
+            return;
+        }
+        int x = c.x() * GameGrid.CELL_SIZE;
+        int y = c.y() * GameGrid.CELL_SIZE;
+        g.drawImage(assets.hawkImg, x - 2, y - 2, 60, 60, null);
     }
 
     private void drawTexts(Graphics g, GameManager game) {
@@ -137,6 +143,7 @@ public class Gui extends JPanel implements ActionListener, KeyListener {
             line1 = "No path found";
         } else {
             line1 = "Cost: " + r.totalCost + " | Expanded: " + r.expanded
+                    + (r.expanded == 0 ? " (reused)" : "")
                     + " | Time: " + String.format("%.3f", r.nanos / 1_000_000.0) + " ms";
         }
         g.drawString(line1, 10, HEIGHT_PX - 35);
