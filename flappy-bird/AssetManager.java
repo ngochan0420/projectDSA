@@ -8,6 +8,7 @@ public class AssetManager {
     final BufferedImage birdImg = load("bird.png");
     final BufferedImage topPipeImg = load("pipe_top.png");
     final BufferedImage bottomPipeImg = load("pipe_bottom.png");
+    final BufferedImage hawkImg = load("hawk.png");
 
     private static BufferedImage load(String name) {
         File file = new File("images", name);
