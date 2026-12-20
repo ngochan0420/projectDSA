@@ -4,6 +4,8 @@ class Simulation {
     private static final int HAWK_ID = 0;
     private static final Cell HAWK_START = new Cell(0, 2);
     private static final long BUDGET_NANOS = 2_000_000;
+    static int HAWK_STEP_FRAMES = 3;
+    static final int HAWK_DISTANCE = 3; 
 
     private final Player player;
     private final Pipe pipe;
@@ -16,6 +18,7 @@ class Simulation {
     private Cell lastBirdCell = null;
     private boolean wasPlaying = false;
     private boolean wasDanger = false;
+    private boolean hawkActive = false;
     private PathResult lastResult = null;
     private FrameScheduler.FrameReport lastReport = null;
     private int requestCount = 0;
@@ -53,24 +56,58 @@ class Simulation {
         }
         frameCount++;
 
-        Cell birdCell = player.getCell();
+        Grid grid = gameGrid.grid;
+        Cell birdCell = birdCell();
+
 
         boolean danger = game.getDangerSeconds() > 0;
-        if (danger && !wasDanger) {
-            hawk.reset(new Cell(0, birdCell.y()));
+        if (!danger) {
+            hawkActive = false;
+            if (wasDanger) {
+                hawk.reset(HAWK_START);
+                scheduler.clear();
+                lastResult = null;
+                lastBirdCell = null;
+            }
+            wasDanger = false;
+            return;
+        }
+        wasDanger = true;
+        if (!hawkActive) {
+
+            boolean leftSideClear = pipe.x + pipe.width <= 0 || pipe.x > Player.X + Player.WIDTH;
+            if (!leftSideClear) {
+                return;
+            }
+            int spawnRow = birdCell.y() > grid.height / 2 ? 1 : (Player.GROUND_Y / GameGrid.CELL_SIZE) - 2;
+            hawk.reset(new Cell(0, spawnRow));
+            hawk.stepFrames = HAWK_STEP_FRAMES;
             scheduler.clear();
             lastBirdCell = null;
+            hawkActive = true;
         }
-        wasDanger = danger;
 
-        boolean birdMoved = lastBirdCell == null || !birdCell.equals(lastBirdCell);
-        if (birdMoved || !changed.isEmpty()) {
-            scheduler.request(HAWK_ID, hawk.getCell(), birdCell);
+
+        Cell hc = hawk.getCell();
+        if (grid.isBlocked(hc.x(), hc.y())) {
+            if (hc.x() > 0 && !grid.isBlocked(hc.x() - 1, hc.y())) {
+                hawk.reset(new Cell(hc.x() - 1, hc.y()));
+                hawk.stepFrames = HAWK_STEP_FRAMES;
+                lastBirdCell = null;
+            } else {
+                return;
+            }
+        }
+
+        Cell target = new Cell(Math.max(0, birdCell.x() - HAWK_DISTANCE), birdCell.y());
+        boolean targetMoved = lastBirdCell == null || !target.equals(lastBirdCell);
+        if (targetMoved || !changed.isEmpty()) {
+            scheduler.request(HAWK_ID, hawk.getCell(), target);
             requestCount++;
         }
-        lastBirdCell = birdCell;
+        lastBirdCell = target;
 
-        lastReport = scheduler.runFrame(gameGrid.grid);
+        lastReport = scheduler.runFrame(grid);
         PathResult result = lastReport.results.get(HAWK_ID);
         if (result != null) {
             hawk.setPath(result);
@@ -79,9 +116,14 @@ class Simulation {
         hawk.step();
     }
 
+    private Cell birdCell() {
+        return gameGrid.cellAt(Player.X + Player.WIDTH / 2, player.getY() + Player.HEIGHT / 2);
+    }
+
     private void resetHawk() {
         hawk.reset(HAWK_START);
         wasDanger = false;
+        hawkActive = false;
         scheduler.clear();
         lastBirdCell = null;
         lastResult = null;
@@ -106,6 +148,10 @@ class Simulation {
         return gameGrid;
     }
 
+    boolean isHawkActive() {
+        return hawkActive;
+    }
+
     Hawk getHawk() {
         return hawk;
     }
@@ -127,7 +173,7 @@ class Simulation {
     }
 
     boolean hawkCaughtBird() {
-        return hawk.isAt(player.getCell());
+        return hawk.isAt(birdCell());
     }
 }
 
